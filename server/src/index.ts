@@ -1,14 +1,14 @@
 import express from "express";
-import { validateAPIKey } from "./middlewares/validateAPIKey";
 import logRoutes from "./routes/logRoutes"
 import { pool } from "./config/database";
-
+import authRoutes from "./routes/authRoutes"
+import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
 const port: number = 3000;
 
 app.use("/api/logs",logRoutes);
-
+app.use("/api/auth", authRoutes);
 
 
 
@@ -19,17 +19,26 @@ app.get('/api/health', (req, res) =>{
     })
 })
 
+app.use(errorHandler);
 
 
+async function startServer(): Promise<void> {
+    try {
+        const result = await pool.query(
+            "SELECT current_database(), current_user"
+        );
 
-pool.query("SELECT current_database(), current_user")
-    .then(result => {
         console.log("PostgreSQL connected:", result.rows[0]);
-    })
-    .catch(error => {
-        console.error("PostgreSQL connection failed:", error.message);
-    });
 
-app.listen(port, ()=> {
-    console.log("Sentinel AI API is running")
-})
+        app.listen(port, () => {
+            console.log("TraceForge API is running");
+        });
+
+    } catch (error) {
+        console.error("Application startup failed:", error);
+        await pool.end();
+        process.exit(1);
+    }
+}
+
+void startServer();

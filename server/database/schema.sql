@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 ); 
 
-CREATE UNIQUE INDEX users_email_lower_idx ON users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON users (LOWER(email));
 
 CREATE TABLE IF NOT EXISTS analysis_sessions (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
