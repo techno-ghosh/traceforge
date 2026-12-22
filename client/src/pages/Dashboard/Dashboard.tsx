@@ -42,7 +42,7 @@ function Dashboard() {
 
     return(
         <main className="dashboard">
-            <h1>Sentinel AI Dashboard</h1>
+            <h1>TraceForge Dashboard</h1>
             <p>Security Event Monitoring</p>
             <section className="log-list">
 
