@@ -60,7 +60,8 @@ describe("registerUser", () => {
 
         expect(result).toMatchObject({
             success: false,
-            reason: "VALIDATION_ERROR",
+            status: 400,
+            message: "Validation failed",
             errors: {
                 email: "Invalid email address"
             }
@@ -94,10 +95,13 @@ describe("registerUser", () => {
 
         const result = await registerUser(validInput);
 
-        expect(result).toEqual({
+       expect(result).toEqual({
             success: false,
-            reason: "DUPLICATE_EMAIL",
-            message: "An account with this email already exists"
+            status: 409,
+            message: "Registration failed",
+            errors: {
+                email: "An account with this email already exists"
+            }
         });
     });
 

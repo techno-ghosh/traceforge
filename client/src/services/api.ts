@@ -1,3 +1,5 @@
+import { ApiError } from "./apiError";
+
 export async function apiGet<T>(endpoint: string):Promise<T> {
     const response = await fetch(endpoint, {
         headers : {
@@ -10,13 +12,18 @@ export async function apiGet<T>(endpoint: string):Promise<T> {
     return data;
 }
 
-export async function apiPost<T>(endpoint: string, body: FormData | object):Promise<T> {
+export async function apiPost<T>(
+        endpoint: string, 
+        body: FormData | object, 
+        requiresAPIKey: boolean = true
+    ):Promise<T> {
 
     const isFormData = body instanceof FormData;
     const requestBody = isFormData ? body : JSON.stringify(body);
-    const headers = new Headers({
-        "x-api-key" : "sentinel123"
-    })
+    const headers = new Headers()
+    if(requiresAPIKey) {
+        headers.set("x-api-key" , "sentinel123")
+    }
     if(!isFormData) {
         headers.set("Content-Type", "application/json")
     }
@@ -27,8 +34,22 @@ export async function apiPost<T>(endpoint: string, body: FormData | object):Prom
         body : requestBody
     })
 
-    if(!response.ok) throw new Error ("API request failed");
-    const data = await response.json();
-    return data;
+    let data: unknown;
+    
+    try {
+        data = await response.json();
+    } catch {
+        throw new ApiError(
+            "Invalid server response",
+            response.status,
+            undefined
+        );
+    }
+
+    if (!response.ok) {
+        throw new ApiError("API request failed", response.status, data);
+    }
+
+    return data as T;
 
 } 

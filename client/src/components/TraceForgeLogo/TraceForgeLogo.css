@@ -1,0 +1,14 @@
+.traceforge-logo {
+    display: block;
+    width: 220px;
+    max-width: 80%;
+    height: auto;
+    margin-bottom: 28px;
+}
+
+@media (max-width: 768px) {
+    .traceforge-logo {
+        width: 120px;
+        margin-bottom: 16px;
+    }
+}

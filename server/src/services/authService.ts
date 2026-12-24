@@ -4,17 +4,14 @@ import { hashPassword } from "../utils/password";
 import { createUser } from "../repositories/userRepository";
 import type { PublicUser } from "../types/User";
 
-type RegistrationResult = | {
-    success : true,
-    data : PublicUser
+type RegistrationResult = {
+    success: true;
+    data: PublicUser;
 } | {
-    success : false,
-    reason : "VALIDATION_ERROR",
-    errors : ValidationErrors
-} | {
-    success : false,
-    reason: "DUPLICATE_EMAIL",
-    message : string
+    success: false;
+    status: 400 | 409;
+    message: string;
+    errors: ValidationErrors;
 };
 
 export async function registerUser(
@@ -22,12 +19,13 @@ export async function registerUser(
 ): Promise<RegistrationResult> {
 
     const validationResult = validateRegistrationInput(input);
-    if(!validationResult.success) {
+    if (!validationResult.success) {
         return {
-            success : false,
-            reason : "VALIDATION_ERROR",
-            errors : validationResult.errors
-        }
+            success: false,
+            status: 400,
+            message: "Validation failed",
+            errors: validationResult.errors
+        };
     }
 
     const hashedPassword = await hashPassword(validationResult.data.password);
@@ -55,8 +53,11 @@ export async function registerUser(
             ) {
                 return {
                     success: false,
-                    reason: "DUPLICATE_EMAIL",
-                    message: "An account with this email already exists"
+                    status: 409,
+                    message: "Registration failed",
+                    errors: {
+                        email: "An account with this email already exists"
+                    }
                 };
             }
 
